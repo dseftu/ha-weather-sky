@@ -1,0 +1,63 @@
+# Optional: helpers that let you preview any look from the Sky debug panel (show_debug: true).
+# Paste into configuration.yaml (or a package), then restart, or create the same two
+# dropdown helpers in Settings > Devices & services > Helpers. Option names must match exactly.
+
+input_select:
+  weather_sky_weather:
+    name: Weather Sky - weather override
+    icon: mdi:weather-partly-snowy-rainy
+    options:
+      - Live
+      - Clear
+      - Partly cloudy
+      - Overcast
+      - Light rain
+      - Rain
+      - Heavy rain
+      - Thunderstorm
+      - Snow
+      - Fog
+    initial: Live
+  weather_sky_time:
+    name: Weather Sky - time override
+    icon: mdi:theme-light-dark
+    options:
+      - Live
+      - Day
+      - Sunrise
+      - Sunset
+      - Night
+    initial: Live
+
+# Puts both back to Live two hours after you last changed either, so an override isn't forgotten.
+automation:
+  - alias: Weather Sky - reset debug overrides
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_select.weather_sky_weather
+          - input_select.weather_sky_time
+        to: ~
+    conditions:
+      - condition: or
+        conditions:
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: input_select.weather_sky_weather
+                state: Live
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: input_select.weather_sky_time
+                state: Live
+    actions:
+      - delay: "02:00:00"
+      - action: input_select.select_option
+        target:
+          entity_id:
+            - input_select.weather_sky_weather
+            - input_select.weather_sky_time
+        data:
+          option: Live

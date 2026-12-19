@@ -1,0 +1,19 @@
+# Put this card anywhere in each view that has the sky background (it takes no space).
+# Only `entity` is needed; everything else shows its default.
+
+type: custom:weather-sky-card
+entity: weather.home                # your weather entity
+
+# Optional:
+# sun_entity: sun.sun               # where the sun is: day / sunrise / sunset / night
+# forecast: true                    # use the hourly forecast's precipitation to set rain intensity
+# height: 290                       # how tall the sky is, in px
+# show_debug: false                 # true shows the Sky debug panel (see debug-helpers.yaml)
+# debug_weather_entity: input_select.weather_sky_weather
+# debug_time_entity: input_select.weather_sky_time
+
+---
+# A second copy, with the debug panel on, for an admin-only view:
+type: custom:weather-sky-card
+entity: weather.home
+show_debug: true

@@ -1,0 +1,18 @@
+# Add this `background:` to each view that should show the sky (dashboard > Edit > the view's ⚙ > YAML).
+# The sky draws inside the view's background layer, which only exists when the view sets a background.
+#
+# The first gradient uses the sky's three colors (--weather-sky-1/2/3), which the card updates live,
+# so the top of the page always blends into the sky. The rest is a dark base you can change freely.
+
+background: >-
+  linear-gradient(180deg,
+    var(--weather-sky-1, #1B2350) 0px,
+    var(--weather-sky-2, #46377A) 80px,
+    var(--weather-sky-3, #9A5A82) 170px,
+    rgba(7,10,18,0) 290px) 0 0 / 100% 290px no-repeat,
+  radial-gradient(600px 400px at 12% 45%, rgba(76,195,255,.12), transparent 70%) fixed,
+  radial-gradient(700px 500px at 88% 60%, rgba(167,139,250,.12), transparent 70%) fixed,
+  radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px) 0 0 / 22px 22px,
+  #070A12
+
+# If you change the card's `height:`, change the three 290px values above to match.

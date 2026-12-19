@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weather Sky preview</title>
+<!--
+  Local preview of weather-sky.js without Home Assistant: a stand-in for HA's view background layer
+  plus a fake `hass` object. Open with ?w=<look>&t=<time>, e.g. preview.html?w=Thunderstorm&t=Night
+  Looks: Clear, Partly cloudy, Overcast, Light rain, Rain, Heavy rain, Thunderstorm, Snow, Fog
+  Times: Day, Sunrise, Sunset, Night.   Add &debug=1 to show the debug panel, &freeze=1 for screenshots.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #070A12; font-family: Inter, system-ui, sans-serif; color: #fff; }
+  hui-view-background { position: fixed; inset: 0; display: block; z-index: 0;
+    background:
+      linear-gradient(180deg, var(--weather-sky-1, #1B2350) 0px, var(--weather-sky-2, #46377A) 80px, var(--weather-sky-3, #9A5A82) 170px, rgba(7,10,18,0) 290px) 0 0 / 100% 290px no-repeat,
+      radial-gradient(600px 400px at 12% 45%, rgba(76,195,255,.12), transparent 70%),
+      radial-gradient(700px 500px at 88% 60%, rgba(167,139,250,.12), transparent 70%),
+      radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px) 0 0 / 22px 22px,
+      #070A12; }
+  main { position: relative; z-index: 1; padding: 64px 40px 32px; max-width: 980px; }
+  .meta { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: rgba(230,236,255,.8); }
+  h1 { font-size: 46px; margin: 6px 0 4px; letter-spacing: -.02em; }
+  .sub { color: #C2C8D6; font-size: 15px; }
+  .cards { display: flex; gap: 16px; margin-top: 96px; }
+  .card { flex: 1; height: 90px; border-radius: 22px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08);
+    backdrop-filter: blur(18px); padding: 18px 20px; box-sizing: border-box; color: #C9CFDB; font-size: 13px; }
+  .card b { display: block; font-size: 22px; color: #fff; margin-top: 6px; }
+  #dbg { position: relative; z-index: 1; margin: 24px 40px; max-width: 900px; }
+</style>
+</head>
+<body>
+<hui-view-background></hui-view-background>
+<main>
+  <div class="meta" id="meta"></div>
+  <h1>Welcome home</h1>
+  <div class="sub">Your dashboard content sits on top of the sky.</div>
+  <div class="cards"><div class="card">Climate<b>72°</b></div><div class="card">Lights<b>3 on</b></div><div class="card">Security<b>Locked</b></div></div>
+</main>
+<div id="dbg"></div>
+<script>
+  // Stand-in for Home Assistant's background layer, which has a shadow root.
+  customElements.define('hui-view-background', class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: 'open' }); } });
+  const q = new URLSearchParams(location.search);
+  const look = q.get('w') || 'Rain', time = q.get('t') || 'Day';
+  document.getElementById('meta').textContent = look + ' · ' + time;
+  if (q.get('freeze')) {
+    // Pause animations at a frame where the lightning is visible, for screenshots.
+    const st = document.createElement('style');
+    st.textContent = '*{animation-play-state:paused!important}';
+    window.__freeze = st;
+  }
+  const states = {
+    'weather.home': { state: 'rainy', attributes: {} },
+    'sun.sun': { state: 'above_horizon', attributes: { elevation: 30, rising: false } },
+    'input_select.weather_sky_weather': { state: look, attributes: {} },
+    'input_select.weather_sky_time': { state: time, attributes: {} },
+  };
+  window.fakeHass = {
+    states,
+    callWS: () => Promise.resolve({ response: {} }),
+    callService: (d, s, data) => { states[data.entity_id] = { state: data.option, attributes: {} }; card.hass = { ...fakeHass, states: { ...states } }; },
+  };
+</script>
+<script src="../weather-sky.js"></script>
+<script>
+  const card = document.createElement('weather-sky-card');
+  card.setConfig({ entity: 'weather.home', show_debug: !!q.get('debug') });
+  document.getElementById('dbg').appendChild(card);
+  card.hass = fakeHass;
+  if (window.__freeze) setTimeout(() => {
+    // Pause every animation, with the lightning on a lit frame, for screenshots.
+    const root = document.querySelector('hui-view-background').shadowRoot;
+    root.getAnimations().forEach(a => {
+      a.pause();
+      const n = a.animationName;
+      if (n === 'wsstrike') a.currentTime = 7140;        // 89% of the 8 s strike cycle
+      else if (n === 'wsfar') a.currentTime = 3000 + 7920; // 72% of the 11 s cycle, after its 3 s delay
+    });
+    document.body.dataset.ready = '1';
+  }, 400); else document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
